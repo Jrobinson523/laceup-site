@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """
 Lace Up site builder — stdlib only, no deps.
-Reads data/programs.json + template.html, writes index.html.
+Reads data/programs.json + data/testimonials.json, writes about/, programs/,
+testimonials/, contact/ and sitemap.xml. index.html and about/philosophy/ are hand-authored.
 Idempotent: re-running produces byte-identical output for the same inputs.
 
 Usage: python3 build.py
@@ -26,18 +27,6 @@ def split_fig(text):
     """A credential that opens with a figure (2000, 3-time, 35+) keeps that figure in the ledger column; the words stay verbatim."""
     m = FIG_RE.match(text)
     return (m.group(1), m.group(2)) if m else ("", text)
-
-
-def render_program_rows(programs):
-    rows = []
-    for i, p in enumerate(programs):
-        rows.append(
-            f'        <li class="row" style="--i:{i}">\n'
-            f'          <span class="fig">{esc(p["tag"])}</span>\n'
-            f'          <div class="txt"><h3>{esc(p["name"])}</h3><p>{esc(p["blurb"])}</p></div>\n'
-            '        </li>'
-        )
-    return "\n".join(rows)
 
 
 def render_coach_blocks(coaches, tag="h3"):
@@ -94,46 +83,6 @@ def render_testimonial_rows(testimonials, only=None):
     return "\n".join(rows)
 
 
-def render_faq(faq):
-    blocks = []
-    pending_markers = ("coming soon",)
-    for item in faq:
-        is_pending = any(m in item["a"].lower() for m in pending_markers)
-        p_class = ' class="pending"' if is_pending else ""
-        blocks.append(
-            '      <details>\n'
-            f'        <summary>{esc(item["q"])}</summary>\n'
-            f'        <p{p_class}>{esc(item["a"])}</p>\n'
-            '      </details>'
-        )
-    return "\n".join(blocks)
-
-
-def render_pillars(pillars):
-    rows = []
-    for i, p in enumerate(pillars):
-        rows.append(f'        <li class="row row-stack" style="--i:{i}"><span class="fig">{esc(p["label"])}</span><p>{esc(p["body"])}</p></li>')
-    return "\n".join(rows)
-
-
-def render_placements_section(placements):
-    if not placements:
-        return ""
-    rows = "\n".join(f'        <li>{esc(p)}</li>' for p in placements)
-    return (
-        '  <section class="section-tight" id="placements">\n'
-        '    <div class="wrap">\n'
-        '      <div class="section-head">\n'
-        '        <h2>Where our players went.</h2>\n'
-        '      </div>\n'
-        '      <ul class="placements">\n'
-        f'{rows}\n'
-        '      </ul>\n'
-        '    </div>\n'
-        '  </section>\n'
-    )
-
-
 def pic(src, alt, w, h, widths, sizes, cls="", lazy=True, extra=""):
     """<picture> with AVIF + WebP variants generated beside the JPEG (name-WIDTH.ext); JPEG fallback."""
     base = src.rsplit(".", 1)[0]
@@ -145,14 +94,6 @@ def pic(src, alt, w, h, widths, sizes, cls="", lazy=True, extra=""):
     ld = ' loading="lazy"' if lazy else ' loading="eager" fetchpriority="high"'
     return (f'<picture><source type="image/avif" srcset="{av}" sizes="{sizes}"><source type="image/webp" srcset="{wb}" sizes="{sizes}">'
             f'<img{c} src="{srcj}" alt="{esc(alt)}" width="{w}" height="{h}"{ld} decoding="async"{extra}></picture>')
-
-
-def render_photostrip(stills):
-    """One set of tiles: a swipeable row on phones, a 3-up grid on wide screens (no marquee)."""
-    tiles = []
-    for s in stills:
-        tiles.append("        " + pic(s["image"], s["alt"], 480, 600, [320, 480], "(max-width: 759px) 220px, (max-width: 1100px) 24vw, 260px"))
-    return "\n".join(tiles)
 
 
 # ---- sub-page generator (about/programs/testimonials/contact, schema, sitemap) ----
@@ -338,61 +279,12 @@ def build(root, data, testimonials):
 
 
 def main():
-    data_path = os.path.join(ROOT, "data", "programs.json")
-    testimonials_path = os.path.join(ROOT, "data", "testimonials.json")
-    placements_path = os.path.join(ROOT, "data", "placements.json")
-    photostrip_path = os.path.join(ROOT, "data", "photostrip.json")
-    template_path = os.path.join(ROOT, "template.html")
-    out_path = os.path.join(ROOT, "index.html")
-
-    with open(data_path, "r", encoding="utf-8") as f:
+    # index.html and about/philosophy/ are hand-authored since the 2026-11 redesign; this builds the sub-pages and sitemap.
+    with open(os.path.join(ROOT, "data", "programs.json"), "r", encoding="utf-8") as f:
         data = json.load(f)
-    with open(testimonials_path, "r", encoding="utf-8") as f:
+    with open(os.path.join(ROOT, "data", "testimonials.json"), "r", encoding="utf-8") as f:
         testimonials_data = json.load(f)
-    with open(placements_path, "r", encoding="utf-8") as f:
-        placements_data = json.load(f)
-    with open(photostrip_path, "r", encoding="utf-8") as f:
-        photostrip_data = json.load(f)
-    with open(template_path, "r", encoding="utf-8") as f:
-        template = f.read()
-
-    contact = data["contact"]
-    seo = data["seo"]
-    about = data["about"]
-    resource = data["resource"]
     # NOTE: flip data["season_tag"] in data/programs.json each January.
-    og_image_url = seo["og_image_host"].rstrip("/") + "/assets/og.jpg"
-
-    replacements = {
-        "{{TITLE}}": esc(seo["title"]),
-        "{{DESCRIPTION}}": esc(seo["description"]),
-        "{{CANONICAL}}": esc(seo["canonical"]),
-        "{{OG_IMAGE_URL}}": esc(og_image_url),
-        "{{ROBOTS}}": esc(seo["robots"]),
-        "{{SEASON_TAG}}": esc(data["season_tag"]),
-        "{{PROGRAMS_NOTE}}": esc(data["programs_note"]),
-        "{{EMAIL}}": esc(contact["email"]),
-        "{{CSS_V}}": CSS_V,
-        "{{INSTAGRAM_URL}}": esc(contact["instagram_url"]),
-        "{{INSTAGRAM_HANDLE}}": esc(contact["instagram_handle"]),
-        "{{PROGRAM_ROWS}}": render_program_rows(data["programs"]),
-        "{{COACH_BLOCKS}}": render_coach_blocks(data["coaches"]),
-        "{{FAQ_ITEMS}}": render_faq(data["faq"]),
-        "{{PULL_QUOTE}}": render_proof() + "\n" + render_pull_quote(testimonials_data["testimonials"][1]),
-        "{{TESTIMONIAL_ROWS}}": render_testimonial_rows(testimonials_data["testimonials"], only=[4, 3]),
-        "{{SCRIPTS}}": scripts(data),
-        "{{TOWNS}}": esc(", ".join(data["towns"][:-1]) + " and " + data["towns"][-1]),
-        "{{PILLARS}}": render_pillars(data["pillars"]),
-        "{{PLACEMENTS_SECTION}}": render_placements_section(placements_data["placements"]),
-        "{{PHOTOSTRIP_TRACK}}": render_photostrip(photostrip_data["stills"]),
-    }
-
-    replacements["{{SCHEMA}}"] = schema(data)
-    out = template
-    for k, v in replacements.items():
-        out = out.replace(k, v)
-
-    # index.html and about/philosophy/ are hand-authored since the 2026-11 redesign; template.html no longer writes the home page.
     build(ROOT, data, testimonials_data["testimonials"])
 
 
