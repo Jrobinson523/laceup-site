@@ -386,7 +386,24 @@ p { margin: 0; }
 .tagline p { position: relative; font: 800 clamp(1.6rem, 7.2vw, 6rem)/0.95 var(--display); letter-spacing: -0.04em; text-transform: uppercase; }
 .tagline p span { color: var(--orange); display: block; }
 
+/* ---------- hero loop + reels (reels-preview 12/12) ---------- */
+.hero-video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 45%; z-index: -2; opacity: 0; transition: opacity 0.8s var(--ease); }
+.hero-video.on { opacity: 1; }
+.reels { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(300px, 1fr); gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 12px; scrollbar-color: #3a3a3e transparent; }
+.reel { scroll-snap-align: start; min-height: 560px; display: flex; }
+.reel .instagram-media { margin: 0 !important; min-width: 0 !important; width: 100% !important; max-width: none !important; }
+.reel-card { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; gap: 10px; padding: 28px; border: 1px solid var(--rule); border-radius: 10px; background: var(--ink-2); color: var(--text); text-decoration: none; }
+.reel-card svg { width: 28px; height: 28px; color: var(--orange); }
+.reel-card strong { font: 700 1.1rem/1.2 var(--display); }
+.reel-card span { color: var(--muted); font-size: 0.9rem; }
+.reel iframe { border-radius: 10px !important; }
+.reels-cta { margin-top: clamp(32px, 4vw, 48px); display: flex; flex-wrap: wrap; align-items: center; gap: 14px; }
+.reels-cta p { flex-basis: 100%; color: var(--muted); }
+.reels-cta svg { width: 18px; height: 18px; }
+@media (max-width: 860px) { .reels { grid-auto-columns: 82vw; } }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
   .marquee-track { transform: none; }
+  .hero-video { display: none; }
 }

@@ -20,7 +20,7 @@
 <link rel="icon" href="/assets/favicon.png" type="image/png" sizes="32x32">
 <link rel="apple-touch-icon" href="/assets/apple-touch-icon.png" sizes="180x180">
 <link rel="preload" as="font" type="font/woff2" href="/assets/fonts/syne-latin-vf.woff2" crossorigin>
-<link rel="stylesheet" href="/assets/v3.css?v=808bdec8">
+<link rel="stylesheet" href="/assets/v3.css?v=2e361f18">
 <script type="application/ld+json">
 {"@context":"https://schema.org","@type":["LocalBusiness","SportsActivityLocation"],"name":"Lace Up Sports","description":"Basketball training for youth and high school players in Westchester, NY.","url":"https://www.trulaceup.com/","email":"Trulaceup@gmail.com","image":"https://www.trulaceup.com/assets/og.jpg","sameAs":["https://www.instagram.com/laceupsportsny"],"areaServed":[{"@type":"City","name":"Cortlandt, NY"},{"@type":"City","name":"Peekskill, NY"},{"@type":"City","name":"Yorktown, NY"},{"@type":"City","name":"Croton, NY"},{"@type":"City","name":"Ossining, NY"},{"@type":"City","name":"Mohegan Lake, NY"}],"makesOffer":[{"@type":"Offer","itemOffered":{"@type":"Service","name":"1:1 Private Training"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Small Group Training"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Team & Squad Sessions"}},{"@type":"Offer","itemOffered":{"@type":"Service","name":"Clinics"}}]}
 </script>
@@ -58,6 +58,7 @@
     <div class="wrap">
       <div class="hero-panel">
         <img class="hero-bg" src="/assets/v3/hero-group.webp" width="2000" height="1110" alt="A full Lace Up session on the court, players dribbling with trainers among them">
+        <video class="hero-video" muted loop playsinline preload="none" poster="/assets/v3/hero-reel-poster.webp" aria-hidden="true" tabindex="-1" data-sources="/assets/v3/hero-reel.webm|video/webm,/assets/v3/hero-reel.mp4|video/mp4"></video>
         <div class="hero-copy">
           <h1>Train with <em>champion trainers</em></h1>
           <p class="lede">Basketball training in Westchester for players from beginner through varsity and AAU. One-on-one, small group, team sessions and clinics.</p>
@@ -224,6 +225,40 @@
     </div>
   </section>
 
+  <section class="section" id="reels">
+    <div class="wrap">
+      <div class="section-head">
+        <div>
+          <h2>See a session</h2>
+          <p class="lede">Real reps from the Lace Up gym. New reels go up on Instagram every week.</p>
+        </div>
+        <a class="link-arrow" href="https://www.instagram.com/laceupsportsny" target="_blank" rel="noopener">All reels on @laceupsportsny <svg aria-hidden="true" focusable="false"><use href="#i-arrow"/></svg></a>
+      </div>
+      <div class="reels" tabindex="0" aria-label="Lace Up session reels from Instagram">
+        <div class="reel">
+          <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/Dg3lU4exsW3/" data-instgrm-version="14">
+            <a class="reel-card" href="https://www.instagram.com/reel/Dg3lU4exsW3/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-ig"/></svg><strong>Form work, live reps, confidence</strong><span>Watch on Instagram @laceupsportsny</span></a>
+          </blockquote>
+        </div>
+        <div class="reel">
+          <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/Dbs8VuIOCRb/" data-instgrm-version="14">
+            <a class="reel-card" href="https://www.instagram.com/reel/Dbs8VuIOCRb/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-ig"/></svg><strong>More reps, less chasing</strong><span>Watch on Instagram @laceupsportsny</span></a>
+          </blockquote>
+        </div>
+        <div class="reel">
+          <blockquote class="instagram-media" data-instgrm-permalink="https://www.instagram.com/reel/DaLCdJ6usDM/" data-instgrm-version="14">
+            <a class="reel-card" href="https://www.instagram.com/reel/DaLCdJ6usDM/" target="_blank" rel="noopener"><svg aria-hidden="true"><use href="#i-ig"/></svg><strong>Ball handling in the gym</strong><span>Watch on Instagram @laceupsportsny</span></a>
+          </blockquote>
+        </div>
+      </div>
+      <div class="reels-cta">
+        <p>Want this for your player? DM us the word HOOPS, or book a free call.</p>
+        <a class="btn btn-primary" href="https://ig.me/m/laceupsportsny" target="_blank" rel="noopener"><svg aria-hidden="true" focusable="false"><use href="#i-ig"/></svg>DM &ldquo;HOOPS&rdquo; on Instagram</a>
+        <a class="btn btn-ghost" href="https://calendly.com/trulaceup/discovery" target="_blank" rel="noopener">Book a free call</a>
+      </div>
+    </div>
+  </section>
+
   <section class="section" id="reviews">
     <div class="wrap">
       <div class="section-head">
@@ -332,6 +367,39 @@
     document.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && header.classList.contains('open')) { set(false); toggle.focus(); }
     });
+  })();
+</script>
+<script>
+  (function () {
+    var v = document.querySelector('.hero-video');
+    var still = window.matchMedia('(prefers-reduced-motion: reduce)');
+    var saver = navigator.connection && navigator.connection.saveData;
+    if (v && !still.matches && !saver) {
+      window.addEventListener('load', function () {
+        v.getAttribute('data-sources').split(',').forEach(function (x) {
+          var p = x.split('|'), s = document.createElement('source');
+          s.src = p[0]; s.type = p[1]; v.appendChild(s);
+        });
+        v.addEventListener('playing', function () { v.classList.add('on'); }, { once: true });
+        v.load();
+        var go = v.play(); if (go && go.catch) go.catch(function () {});
+      });
+      still.addEventListener && still.addEventListener('change', function (e) { if (e.matches) { v.pause(); v.classList.remove('on'); } });
+    }
+    var reels = document.getElementById('reels');
+    if (!reels) return;
+    function embed() {
+      if (window.instgrm) { window.instgrm.Embeds.process(); return; }
+      var s = document.createElement('script');
+      s.async = true; s.src = 'https://www.instagram.com/embed.js';
+      document.body.appendChild(s);
+    }
+    if ('IntersectionObserver' in window) {
+      var io = new IntersectionObserver(function (es) {
+        if (es.some(function (e) { return e.isIntersecting; })) { io.disconnect(); embed(); }
+      }, { rootMargin: '600px 0px' });
+      io.observe(reels);
+    } else { window.addEventListener('load', embed); }
   })();
 </script>
 </body>
