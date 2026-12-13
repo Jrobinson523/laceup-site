@@ -12,6 +12,7 @@ import html
 import os
 import hashlib, pathlib, re
 CSS_V = hashlib.md5((pathlib.Path(__file__).parent / "styles.css").read_bytes()).hexdigest()[:8]  # cache-buster
+V3_V = hashlib.md5((pathlib.Path(__file__).parent / "assets" / "v3.css").read_bytes()).hexdigest()[:8]  # cache-buster for the hand-authored pages
 
 ROOT = os.path.dirname(os.path.abspath(__file__))
 
@@ -278,6 +279,22 @@ def build(root, data, testimonials):
     print("pages:", ", ".join(pages))
 
 
+HAND_PAGES = ("index.html", "about/philosophy/index.html")
+
+
+def stamp_v3(root):
+    """The hand-authored pages link /assets/v3.css?v=<hash>; rewrite only that hash so it always matches the file."""
+    pat = re.compile(rb"(/assets/v3\.css\?v=)[0-9a-f]+")
+    for rel in HAND_PAGES:
+        path = os.path.join(root, rel)
+        with open(path, "rb") as f:
+            old = f.read()
+        new = pat.sub(lambda m: m.group(1) + V3_V.encode(), old)
+        if new != old:
+            with open(path, "wb") as f:
+                f.write(new)
+
+
 def main():
     # index.html and about/philosophy/ are hand-authored since the 2026-11 redesign; this builds the sub-pages and sitemap.
     with open(os.path.join(ROOT, "data", "programs.json"), "r", encoding="utf-8") as f:
@@ -286,6 +303,7 @@ def main():
         testimonials_data = json.load(f)
     # NOTE: flip data["season_tag"] in data/programs.json each January.
     build(ROOT, data, testimonials_data["testimonials"])
+    stamp_v3(ROOT)
 
 
 if __name__ == "__main__":
